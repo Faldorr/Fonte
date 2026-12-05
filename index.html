@@ -222,6 +222,10 @@ figure{margin:0}figcaption{font-size:13px;color:var(--mute)}
 .bd b{font-size:15px;line-height:1.15}
 .bd small{font-size:12px;color:var(--mute);line-height:1.25}
 .bd.on span{background:var(--acc);color:var(--on)}
+.bd .mb{grid-column:1/3;font-style:normal;font-size:12px;margin-top:4px}
+.bcat{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 0}
+.bcat h4{margin:0;font:700 19px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.bcat span{font-size:13px;color:var(--mute)}
 .bd:not(.on){opacity:.7}
 .wstep{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;text-align:center;margin:6px 0 10px}
 .wstep .num{font-size:52px;font-weight:700;display:block;line-height:1}
@@ -341,7 +345,65 @@ const REASONS={dispo:'Pas dispo',fatigue:'Fatigué',malade:'Malade',autre:'Autre
 const RCOL={dispo:'var(--grey)',fatigue:'var(--blue)',malade:'var(--bad)',autre:'var(--violet)'};
 const RES={'0':'rien','1-3':'1 à 3','4+':'4 ou plus'};
 const TITLES=['Recrue','Apprenti','Régulier','Solide','Costaud','Forgé','Bloc de fonte','Machine','Titan','Légende'];
-const BADGES=[['first','Premier pas','Ta première séance','bell'],['s10','Dizaine','10 séances faites','ten'],['s25','Habitué','25 séances faites','star'],['s50','Pilier','50 séances faites','star'],['s100','Centurion','100 séances faites','crown'],['perfect','Semaine parfaite','Les 4 séances d\'une même semaine','check'],['st4','Un mois carré','4 semaines validées d\'affilée','flame'],['st8','Deux mois sans lâcher','8 semaines validées d\'affilée','flame'],['w16','Cap des 16 kg','Une séance à 16 kg','bell'],['w20','Cap des 20 kg','Une séance à 20 kg','bell'],['w24','Au max','Une séance à 24 kg','crown'],['rec','Chrono battu','Bats ton record de durée','clock'],['all4','Tour complet','Les 4 séances différentes faites','check'],['tonne','10 tonnes','10 tonnes soulevées au total','bolt'],['early','Lève-tôt','Une séance avant 8 h','sun'],['back','Rattrapage','Une séance rattrapée un autre jour','ret'],['body4','Suivi du corps','Mesures prises 4 semaines','ruler'],['ch1','Défi relevé','Ton premier défi de la semaine','star'],['ch10','Chasseur de défis','10 défis de la semaine réussis','bolt']];
+const BCAT=['Séances','Régularité','Force','Volume','Habitudes','Défis','Corps'];
+const BADGES=[
+['first','Premier pas','Ta première séance','bell',0,1,c=>c.n],
+['s5','Lancé','5 séances faites','play',0,5,c=>c.n],
+['s10','Dizaine','10 séances faites','ten',0,10,c=>c.n],
+['s25','Habitué','25 séances faites','star',0,25,c=>c.n],
+['s50','Pilier','50 séances faites','star',0,50,c=>c.n],
+['s100','Centurion','100 séances faites','crown',0,100,c=>c.n],
+['s200','Bloc de fonte','200 séances faites','crown',0,200,c=>c.n],
+['all4','Tour complet','Les 4 séances différentes faites','check',0,4,c=>c.plans],
+['lun10','Jambes de fer','10 séances du lundi (bas du corps)','body',0,10,c=>c.pl.lun||0],
+['mer10','Haut solide','10 séances du mercredi (haut du corps)','body',0,10,c=>c.pl.mer||0],
+['ven10','Vendredi bras','10 séances du vendredi (haut du corps, bras)','body',0,10,c=>c.pl.ven||0],
+['dim10','Dimanche sacré','10 séances du dimanche','body',0,10,c=>c.pl.dim||0],
+['lv5','Costaud','Atteins le niveau 5','medal',0,5,c=>c.lv],
+['lv10','Légende','Atteins le niveau 10','crown',0,10,c=>c.lv],
+['st2','Bon rythme','2 semaines validées d\'affilée','flame',1,2,c=>c.stb],
+['st4','Un mois carré','4 semaines validées d\'affilée','flame',1,4,c=>c.stb],
+['st8','Deux mois sans lâcher','8 semaines validées d\'affilée','flame',1,8,c=>c.stb],
+['st12','Trimestre de fer','12 semaines validées d\'affilée','flame',1,12,c=>c.stb],
+['st26','Six mois de fonte','26 semaines validées d\'affilée','flame',1,26,c=>c.stb],
+['st52','Une année entière','52 semaines validées d\'affilée','crown',1,52,c=>c.stb],
+['perfect','Semaine parfaite','Les 4 séances d\'une même semaine','check',1,1,c=>c.perf],
+['perfect5','Cinq étoiles','5 semaines parfaites','star',1,5,c=>c.perf],
+['back','Rattrapage','Une séance rattrapée un autre jour','ret',1,1,c=>c.back],
+['comeback','Le retour','Une séance après 2 semaines sans','ret',1,1,c=>c.comeback],
+['w16','Cap des 16 kg','Une séance à 16 kg','bell',2,16,c=>c.wmax,'kg'],
+['w18','Cap des 18 kg','Une séance à 18 kg','bell',2,18,c=>c.wmax,'kg'],
+['w20','Cap des 20 kg','Une séance à 20 kg','bell',2,20,c=>c.wmax,'kg'],
+['w22','Cap des 22 kg','Une séance à 22 kg','bell',2,22,c=>c.wmax,'kg'],
+['w24','Au max','Une séance à 24 kg','crown',2,24,c=>c.wmax,'kg'],
+['full10','Rien lâché','10 séances de suite avec les 4 tours complets','check',2,10,c=>c.fullRun],
+['pump20','Vingt d\'affilée','20 pompes dans une même série','bolt',2,20,c=>c.pmax],
+['pump30','Trente d\'affilée','30 pompes dans une même série','bolt',2,30,c=>c.pmax],
+['rec','Chrono battu','Bats ton record de durée','clock',2,1,c=>c.recN],
+['rec5','Fusée','5 records de durée battus','clock',2,5,c=>c.recN],
+['tonne','10 tonnes','10 tonnes soulevées au total','bolt',3,1e4,c=>c.vol,'t'],
+['t50','50 tonnes','50 tonnes soulevées au total','bolt',3,5e4,c=>c.vol,'t'],
+['t100','100 tonnes','100 tonnes soulevées au total','bolt',3,1e5,c=>c.vol,'t'],
+['t500','500 tonnes','500 tonnes soulevées au total','crown',3,5e5,c=>c.vol,'t'],
+['p500','500 pompes','500 pompes au total','bolt',3,500,c=>c.pump],
+['p2000','2 000 pompes','2 000 pompes au total','crown',3,2000,c=>c.pump],
+['h10','10 heures','10 heures d\'entraînement','clock',3,36000,c=>c.secs,'h'],
+['h50','50 heures','50 heures d\'entraînement','clock',3,180000,c=>c.secs,'h'],
+['early','Lève-tôt','Une séance avant 8 h','sun',4,1,c=>c.early],
+['late','Oiseau de nuit','Une séance commencée après 21 h','moon',4,1,c=>c.late],
+['wu10','Bien chaud','Échauffement fait sur 10 séances','flame',4,10,c=>c.wu],
+['res10','Honnête','Ta réserve notée sur 10 séances','check',4,10,c=>c.res],
+['ch1','Défi relevé','Ton premier défi de la semaine','star',5,1,c=>c.ch],
+['ch3w','Grand chelem','Les 3 défis d\'une même semaine','crown',5,3,c=>c.chWk],
+['ch10','Chasseur de défis','10 défis de la semaine réussis','medal',5,10,c=>c.ch],
+['ch25','Collectionneur','25 défis de la semaine réussis','medal',5,25,c=>c.ch],
+['body1','Premier relevé','Ta première mesure','ruler',6,1,c=>c.bodyN],
+['body4','Suivi du corps','Mesures prises 4 semaines','ruler',6,4,c=>c.bodyW],
+['body12','Trois mois de mesures','Mesures prises 12 semaines','ruler',6,12,c=>c.bodyW],
+['waist2','Taille affinée','−2 cm de tour de taille depuis ta première mesure','ruler',6,2,c=>c.waist,'cm'],
+['waist5','Ceinture serrée','−5 cm de tour de taille depuis ta première mesure','crown',6,5,c=>c.waist,'cm'],
+['arm1','Bras qui pousse','+1 cm de tour de bras depuis ta première mesure','body',6,1,c=>c.arm,'cm'],
+['arm2','Biceps en acier','+2 cm de tour de bras depuis ta première mesure','crown',6,2,c=>c.arm,'cm']];
 const CH=[{id:'s3',t:'Fais 3 séances',xp:50,of:3,f:w=>w.n},{id:'s4',t:'Fais les 4 séances différentes',xp:80,of:4,f:w=>w.plans.size},{id:'wu',t:'Échauffe-toi avant 3 séances',xp:40,of:3,f:w=>w.wu},{id:'full',t:'Fais les 4 tours complets sur 3 séances',xp:40,of:3,f:w=>w.full},{id:'res',t:'Note ta réserve au 4e tour sur 2 séances',xp:30,of:2,f:w=>w.res},{id:'rec',t:'Bats un record',xp:60,of:1,f:w=>w.rec},{id:'early',t:'Fais une séance avant 10 h',xp:40,of:1,f:w=>w.early},{id:'pump',t:'Fais 50 pompes dans la semaine',xp:40,of:50,f:w=>w.pump},{id:'ton',t:'Soulève 15 tonnes dans la semaine',xp:50,of:15000,f:w=>w.vol,u:'t'},{id:'fast',t:'Fais une séance plus vite que ta moyenne',xp:40,of:1,f:w=>w.fast}];
 const BM=[['w','Poids','kg','Pèse-toi le matin, à jeun, avant le petit-déjeuner.'],['waist','Tour de taille','cm','Au niveau du nombril, ventre relâché, mètre bien droit sans serrer.'],['arm','Tour de bras','cm','Bras contracté, au plus large du biceps, toujours le même bras.']];
 const IC={
@@ -367,6 +429,8 @@ const IC={
  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/>',
  ret:'<path d="M9 7H4.5V2.5M5 7a8 8 0 1 1-1 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
  ruler:'<rect x="2.5" y="8" width="19" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v3.5M11 8v4.5M15 8v3.5M19 8v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ medal:'<circle cx="12" cy="15" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5 6 3h4l2 5 2-5h4l-2.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  ten:'<text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="Barlow Condensed,sans-serif">10</text>'
 };
 const ic=(n,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${c?` class="${c}"`:''}>${IC[n]}</svg>`;
@@ -471,33 +535,36 @@ function compute(logs,body){
  const L=Object.values(logs).filter(l=>l&&l.date&&PLANS[l.plan]);
  const ts=l=>l.startedAt||parse(l.date).getTime()+432e5;
  const done=L.filter(l=>l.status==='done').sort((a,b)=>ts(a)-ts(b));
- let total=0,pmax=0,wmax=0,vol=0,secs=0,perfect=false,recB=false,early=false,back=false;
+ let total=0,pmax=0,wmax=0,vol=0,secs=0,perfN=0,recN=0,early=0,late=0,back=0,comeback=0,pumpT=0,wuN=0,resN=0,fullRun=0,run=0,prevD=null;const pl={};
  const xpOf={},best={},wp={},plansDone=new Set(),wcount={},W={},durs={};const wkS=k=>W[k]||(W[k]=emptyW());
  for(const l of done){
   const w=+l.weight||0,parts=[['Séance terminée',100]];
   if(l.complete)parts.push(['4 tours complets',30]);
   if(l.warmup)parts.push(['Échauffement',10]);
   parts.push([`Poids : ${w} kg`,2*w]);
-  if(l.source==='app'&&l.complete&&l.duration>0){const b=best[l.plan];if(b&&l.duration<b){parts.push(['Record de durée',25]);recB=true;}if(!b||l.duration<b)best[l.plan]=l.duration;}
+  if(l.source==='app'&&l.complete&&l.duration>0){const b=best[l.plan];if(b&&l.duration<b){parts.push(['Record de durée',25]);recN++;}if(!b||l.duration<b)best[l.plan]=l.duration;}
   let pm=0,sp=0,sv=0;for(const en of(l.entries||[])){const e=EX[en.e];if(!e)continue;if(en.e==='pompes'){pm=Math.max(pm,+en.r||0);sp+=+en.r||0;}if(!e.t&&!e.bw&&en.r)sv+=en.r*(e.side?2:1)*w;}vol+=sv;
   if(pm){if(pmax&&pm>pmax)parts.push(['Record de pompes',25]);pmax=Math.max(pmax,pm);}
   if(wmax&&w>wmax)parts.push(['Nouveau poids max',25]);wmax=Math.max(wmax,w);
-  const wk=wkOf(l.date),set=wp[wk]||(wp[wk]=new Set()),n0=set.size;set.add(l.plan);if(n0===3&&set.size===4){parts.push(['Semaine parfaite',100]);perfect=true;}
+  const wk=wkOf(l.date),set=wp[wk]||(wp[wk]=new Set()),n0=set.size;set.add(l.plan);if(n0===3&&set.size===4){parts.push(['Semaine parfaite',100]);perfN++;}
   secs+=+l.duration||0;wcount[w]=(wcount[w]||0)+1;
-  if(l.startedAt&&new Date(l.startedAt).getHours()<8)early=true;
-  if(parse(l.date).getDay()!==PLANS[l.plan].dow)back=true;
-  plansDone.add(l.plan);
+  if(l.startedAt){const hh=new Date(l.startedAt).getHours();if(hh<8)early=1;if(hh>=21)late=1;}
+  if(parse(l.date).getDay()!==PLANS[l.plan].dow)back=1;
+  if(prevD&&(parse(l.date)-parse(prevD))/864e5>=14)comeback=1;if(!prevD||l.date>prevD)prevD=l.date;
+  plansDone.add(l.plan);pl[l.plan]=(pl[l.plan]||0)+1;pumpT+=sp;if(l.warmup)wuN++;if(Object.keys(l.reserve||{}).length)resN++;run=l.complete?run+1:0;fullRun=Math.max(fullRun,run);
   const xp=parts.reduce((s,p)=>s+p[1],0);xpOf[l.id]={xp,parts};total+=xp;
   const ws=wkS(wk);ws.n++;ws.plans.add(l.plan);if(l.warmup)ws.wu++;if(l.complete)ws.full++;if(Object.keys(l.reserve||{}).length)ws.res++;if(parts.some(p=>/^(Record|Nouveau poids)/.test(p[0])))ws.rec++;if(l.startedAt&&new Date(l.startedAt).getHours()<10)ws.early++;ws.pump+=sp;ws.vol+=sv;
   if(l.source==='app'&&l.complete&&l.duration>0){const pr=durs[l.plan]||(durs[l.plan]=[]);if(pr.length&&l.duration<pr.reduce((a,b)=>a+b,0)/pr.length)ws.fast++;pr.push(l.duration);}
  }
  for(const k of Object.keys(body||{}))wkS(wkOf(k)).body++;
- let chDone=0,bodyWeeks=0;
- for(const [k,ws] of Object.entries(W)){if(ws.body){ws.bonus.push(['Mesures de la semaine',20]);bodyWeeks++;}for(const c of challenges(k))if(c.f(ws)>=c.of){ws.bonus.push(['Défi : '+c.t.toLowerCase(),c.xp]);chDone++;}total+=ws.bonus.reduce((a,b)=>a+b[1],0);}
+ let chDone=0,bodyWeeks=0,chWk=0;
+ for(const [k,ws] of Object.entries(W)){if(ws.body){ws.bonus.push(['Mesures de la semaine',20]);bodyWeeks++;}let cw=0;for(const c of challenges(k))if(c.f(ws)>=c.of){ws.bonus.push(['Défi : '+c.t.toLowerCase(),c.xp]);chDone++;cw++;}chWk=Math.max(chWk,cw);total+=ws.bonus.reduce((a,b)=>a+b[1],0);}
  const st=streaks(L),n=done.length,badges=[];
  const B=(id,c)=>{if(c)badges.push(id);};
- B('first',n>=1);B('s10',n>=10);B('s25',n>=25);B('s50',n>=50);B('s100',n>=100);B('perfect',perfect);B('st4',st.best>=4);B('st8',st.best>=8);B('w16',wmax>=16);B('w20',wmax>=20);B('w24',wmax>=24);B('rec',recB);B('all4',plansDone.size===4);B('tonne',vol>=1e4);B('early',early);B('back',back);B('body4',bodyWeeks>=4);B('ch1',chDone>=1);B('ch10',chDone>=10);
- return {done,n,total,xpOf,best,pmax,wmax,vol,secs,st,badges,wcount,W,chDone};
+ const BL=Object.values(body||{}).sort((a,b)=>a.date<b.date?-1:1),dif=k=>{const p=BL.filter(b=>b[k]!=null);return p.length>1?p[p.length-1][k]-p[0][k]:0;};
+ const ctx={n,plans:plansDone.size,pl,lv:levelOf(total).n,stb:st.best,perf:perfN,back,comeback,wmax,fullRun,pmax,recN,vol,pump:pumpT,secs,early,late,wu:wuN,res:resN,ch:chDone,chWk,bodyN:BL.length,bodyW:bodyWeeks,waist:Math.max(0,-dif('waist')),arm:Math.max(0,dif('arm'))};
+ const bv={};for(const b of BADGES){const v=+b[6](ctx)||0;bv[b[0]]=v;B(b[0],v>=b[5]);}
+ return {done,n,total,xpOf,best,pmax,wmax,vol,secs,st,badges,bv,wcount,W,chDone};
 }
 function weightSugg(){
  const w=S.settings.weight;if(w>=24)return null;
@@ -643,7 +710,7 @@ function progHTML(){
  if(st.wmax)rec.push(['Poids le plus lourd',st.wmax+' kg']);
  rec.push(['Plus longue série',plural(st.st.best,'semaine')]);
  h+=`<section class="card"><h3>Records perso</h3><ul class="xl">${rec.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul></section>`;
- h+=`<section class="card"><div class="hd"><h3>Badges</h3><span class="k">${st.badges.length} / ${BADGES.length}</span></div><div class="bdg">${BADGES.map(b=>`<div class="bd${st.badges.includes(b[0])?' on':''}"><span>${ic(b[3])}</span><b>${b[1]}</b><small>${b[2]}</small></div>`).join('')}</div></section>`;
+ h+=badgesHTML(st);
  h+=`<section class="card"><h3>Niveaux</h3>${xpBar(st)}<ul class="xl">${TITLES.map((t,i)=>`<li${i+1===lv.n?' style="font-weight:700"':''}><span>${i+1}. ${t}</span><b>${nf(thr(i+1))} XP</b></li>`).join('')}</ul><p class="mute sm">Une séance rapporte 100 XP, +30 si tu fais les 4 tours, +10 pour l'échauffement, +2 par kilo, +25 par record, +100 pour une semaine parfaite, +20 pour les mesures de la semaine, et les défis de la semaine rapportent de 30 à 80 XP.</p></section>`;
  return h;
 }
@@ -664,6 +731,14 @@ function drawDur(){
  el.innerHTML=s;
 }
 
+function bfmt(v,u){return u==='t'?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:v<1e4?1:0})+' t':u==='h'?(v/3600).toLocaleString('fr-FR',{maximumFractionDigits:1})+' h':u==='cm'?(Math.round(v*10)/10).toLocaleString('fr-FR')+' cm':u==='kg'?v+' kg':nf(Math.floor(v));}
+function badgesHTML(st){
+ let h=`<section class="card"><div class="hd"><h3>Badges</h3><span class="k">${st.badges.length} / ${BADGES.length}</span></div>`;
+ BCAT.forEach((cat,ci)=>{const L=BADGES.filter(b=>b[4]===ci),got=L.filter(b=>st.badges.includes(b[0])).length;
+  h+=`<div class="bcat"><h4>${cat}</h4><span>${got} / ${L.length}</span></div><div class="bdg">${L.map(b=>{const on=st.badges.includes(b[0]),v=Math.min(st.bv[b[0]]||0,b[5]),pr=!on&&b[5]>1&&v>0&&b[7]!=='kg';
+   return `<div class="bd${on?' on':''}"><span>${ic(b[3])}</span><b>${b[1]}</b><small>${b[2]}</small>${pr?`<em class="mb"><i><b style="width:${(v/b[5]*100).toFixed(1)}%"></b></i>${bfmt(v,b[7])} / ${bfmt(b[5],b[7])}</em>`:''}</div>`;}).join('')}</div>`;});
+ return h+`</section>`;
+}
 function bodyHTML(){
  if(!S.loaded)return topHTML()+`<div class="card load"><p>Chargement…</p></div>`;
  const t=today(),sel=BSEL&&BSEL<=t?BSEL:t,cur=S.body[sel]||{},wkDone=Object.keys(S.body).some(d=>wkOf(d)===wkOf(t));
@@ -894,9 +969,9 @@ const A={
  bsave:()=>{const d=BSEL&&BSEL<=today()?BSEL:today(),o={date:d},bad=[];
   for(const [k,l,u] of BM){const raw=(($('#b-'+k)||{}).value||'').trim().replace(',','.');if(!raw)continue;const v=+raw;const c=cleanBody({[k]:v},d);if(!Number.isFinite(v)||!c||c[k]==null)bad.push(l.toLowerCase());else o[k]=c[k];}
   if(bad.length){toast(`Vérifie : ${bad.join(', ')}`);return;}
-  const had=Object.keys(S.body).some(x=>wkOf(x)===wkOf(d));
+  const had=Object.keys(S.body).some(x=>wkOf(x)===wkOf(d)),b0=stats().badges;
   if(!o.w&&!o.waist&&!o.arm){if(S.body[d]){delBody(d);toast('Mesure effacée');render();}else toast('Entre au moins une mesure');return;}
-  saveBody(o);toast(had?'Mesures enregistrées':'Mesures enregistrées · +20 XP');if(!had)celebrate(30);render();},
+  saveBody(o);const nb=stats().badges.filter(x=>!b0.includes(x)).map(x=>(BADGES.find(b=>b[0]===x)||[])[1]).filter(Boolean);toast(nb.length?`Badge débloqué : ${nb.join(', ')}`:had?'Mesures enregistrées':'Mesures enregistrées · +20 XP');if(!had||nb.length)celebrate(nb.length?80:30);render();},
  bdel:d=>dialog('Supprimer cette mesure ?',cap(fDay(parse(d))),[['Supprimer','bdel2:'+d,'dang'],['Annuler','dlx']]),
  bdel2:d=>{dlx();delBody(d);render();},
  sclose:()=>{if(!SES)return;if(SES.phase==='summary'){A.sfin();return;}dialog('Quitter la séance ?',SES.entries.length?`${SES.entries.length} séries sur 20 faites.`:'',[['Mettre en pause pour plus tard','slater','solid'],...(SES.entries.length?[['Terminer maintenant et enregistrer','send']]:[]),['Abandonner sans rien garder','sdrop','dang'],['Continuer la séance','dlx']]);},
