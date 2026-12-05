@@ -539,7 +539,7 @@ function put(path,data){
  }else lsSave();
 }
 const saveSettings=()=>put('app/settings',S.settings);
-function saveLog(l){S.logs={...S.logs,[l.id]:l};put('log/'+l.id,l);}
+function saveLog(l){S.logs={...S.logs,[l.id]:l};put('log/'+l.id,l);if(l.date&&S.settings.startDate&&l.date<S.settings.startDate){S.settings={...S.settings,startDate:l.date};saveSettings();}}
 function saveBody(b){S.body={...S.body,[b.date]:b};put('body/'+b.date,b);}
 function delBody(d){const o={...S.body};delete o[d];S.body=o;put('body/'+d,null);}
 function delLog(id){const o={...S.logs};delete o[id];S.logs=o;put('log/'+id,null);}
@@ -733,11 +733,12 @@ function dayPanel(k){
  let h=`<h3>${cap(fLong(d))}</h3>`;
  dl.forEach(l=>{const x=(st.xpOf[l.id]||{xp:0}).xp;h+=`<button class="rowi" data-a="log:${l.id}"><div><b>${PLANS[l.plan].d} · ${PLANS[l.plan].t}</b><span class="mute">${l.duration?dur(l.duration)+' · ':''}${l.weight} kg · +${x} XP${l.source==='quick'?' · ajoutée à la main':''}</span></div>${ic('chev')}</button>`;});
  let canAdd=k<=t&&!dl.length;
- if(p){const s=slotState({date:k,plan:p,id:`${k}_${p}`}),P=PLANS[p];
+ if(p){const sid=`${k}_${p}`,s={...slotState({date:k,plan:p,id:sid}),id:sid},P=PLANS[p];
   if(s.st==='missed'){canAdd=false;h+=`<p><b>${P.t}</b> : pas faite. Raison :</p>${reasonChips(s.log.id,s.log.reason)}${s.log.note?`<p class="mute sm">${esc(s.log.note)}</p>`:''}<div class="row"><button class="btn" data-a="quick:${s.log.id}">Je l'ai faite</button><button class="btn dang" data-a="unmiss:${s.log.id}">Effacer</button></div>`;}
   else if(s.st==='pending'){canAdd=false;h+=`<p><b>${P.t}</b> : pas faite. Pourquoi ?</p>${reasonChips(s.id)}<div class="row">${wkOf(k)===wkOf(t)?`<button class="btn solid" data-a="start:${p}">La rattraper</button>`:''}<button class="btn" data-a="quick:${s.id}">Je l'ai faite</button></div>`;}
   else if(s.st==='done'&&!dl.some(l=>l.plan===p))h+=`<p class="mute">${P.t} : faite ${fDay(parse(s.log.date))}.</p>`;
   else if(s.st==='future')h+=`<p class="mute">Prévue : ${P.t}.</p>`;
+  else if(s.st==='none'&&k<t){canAdd=false;h+=`<p><b>${P.t}</b> était prévue. Pas faite ? Dis pourquoi :</p>${reasonChips(s.id)}<div class="row"><button class="btn" data-a="quick:${s.id}">Je l'ai faite</button><button class="btn" data-a="addpick:${k}">Une autre séance</button></div>`;}
   else if(s.st==='today'&&!dl.length){canAdd=false;h+=`<p class="mute">Prévue aujourd'hui : ${P.t}.</p><button class="big" data-a="start:${p}">${ic('play')}Commencer</button>`;}
  }else if(!dl.length&&k>t)h+=`<p class="mute">Jour de repos.</p>`;
  if(canAdd)h+=`<button class="link" data-a="addpick:${k}">${ic('plus')}Ajouter une séance faite ce jour-là</button>`;
@@ -844,7 +845,7 @@ function setHTML(){
  <section class="card"><h3>Repos</h3><div class="lab">Entre deux exercices</div><div class="seg">${[30,40,45,60].map(v=>`<button data-a="rest:restEx:${v}" aria-pressed="${s.restEx===v}">${v} s</button>`).join('')}</div><div class="lab">Entre deux tours</div><div class="seg">${[[60,'1 min'],[90,'1 min 30'],[120,'2 min']].map(([v,l])=>`<button data-a="rest:restTour:${v}" aria-pressed="${s.restTour===v}">${l}</button>`).join('')}</div></section>
  <section class="card"><h3>Son</h3><div class="rowi" style="border:0;padding-top:0"><div><b>Bips de fin de repos</b><span class="mute">3 bips courts, puis un long</span></div><button class="sw" role="switch" aria-checked="${!!s.sound}" aria-label="Son" data-a="sound"><i></i></button></div><button class="link" data-a="testsnd">Tester le son</button><p class="mute sm" style="margin:0">Si ton iPhone est en mode silencieux, les bips peuvent être coupés.</p></section>
  <section class="card"><h3>Objectifs par exercice</h3><p class="mute sm">L'app les ajuste quand tu notes ta réserve au 4e tour. Tu peux aussi les changer ici.</p>${ORDER.map(p=>`<details><summary>${PLANS[p].d} · ${PLANS[p].t}</summary>${PLANS[p].ex.map((x,i)=>{const t=tgt(p,i);return `<div class="adj"><span>${t.e.n}</span><div class="mini"><button data-a="adj:${p}:${i}:-1" aria-label="Moins">−</button><b class="num">${short(t)}</b><button data-a="adj:${p}:${i}:1" aria-label="Plus">+</button></div></div>`;}).join('')}</details>`).join('')}</section>
- <section class="card"><h3>Suivi</h3><label class="lab" for="startd">Suivi des séances depuis le</label><input type="date" id="startd" value="${esc(s.startDate||'')}"><p class="mute sm">Les séances prévues avant cette date ne sont pas comptées comme ratées.</p></section>
+ <section class="card"><h3>Suivi</h3><label class="lab" for="startd">Suivi des séances depuis le</label><input type="date" id="startd" value="${esc(s.startDate||'')}"><p class="mute sm">Les séances prévues avant cette date ne sont pas comptées comme ratées. La date recule toute seule si tu notes une séance plus ancienne, faite ou pas.</p></section>
  <section class="card"><h3>Mes données</h3><p class="mute sm">${S.mode==='db'?'Tes séances sont sauvegardées dans ton Claude : tu les retrouves sur ton téléphone comme sur ton ordinateur, et Claude peut les lire pour ajuster ton programme.':'Tes séances sont gardées sur ce téléphone. Copie-les de temps en temps et colle-les dans tes notes ou dans Claude : ça te fait une sauvegarde, et Claude peut s\'en servir pour ajuster ton programme.'}</p><button class="btn" data-a="copy">Copier mes données</button><details style="margin-top:12px"><summary>Restaurer une sauvegarde</summary><label class="lab" for="imp">Colle ici des données copiées depuis Fonte</label><textarea id="imp" rows="4"></textarea><div class="row"><button class="btn" data-a="imp">Restaurer</button></div></details></section>`;
 }
 
