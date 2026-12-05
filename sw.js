@@ -1,5 +1,5 @@
 // Fonte : garde l'app disponible sans réseau.
-const V = 'fonte-v3';
+const V = 'fonte-v4';
 const IMG = ['jour-lundi', 'jour-mercredi', 'jour-vendredi', 'jour-dimanche', 'ex-goblet-squat', 'ex-swing', 'ex-fente-arriere', 'ex-rowing-un-bras', 'ex-planche', 'ex-developpe-militaire', 'ex-floor-press', 'ex-pompes', 'ex-suitcase-carry', 'ex-pull-over', 'ex-tirage-menton', 'ex-extension-triceps', 'ex-curl-biceps', 'ex-mountain-climbers', 'ex-souleve-de-terre', 'ex-halo'].map(n => `img/${n}.png`);
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', ...IMG];
 
